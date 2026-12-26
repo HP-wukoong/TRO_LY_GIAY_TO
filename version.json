@@ -1,0 +1,6 @@
+{
+  "version": "2.2",
+  "date": "26/12/2026",
+  "notes": "Bàn giao GPLX: kéo thả file Excel kết quả đạt (mỗi sheet một đợt), tích Đã nhận GPLX / Chưa in GPLX (tô màu, đẩy lên đầu, tìm nhanh, tích hàng loạt, hoàn tác), tự điền số bàn giao vào biên bản, xuất danh sách bàn giao ra Excel. Tự kiểm tra và tự cập nhật phiên bản mới từ GitHub. Mã nguồn tách thành src/ để dễ sửa.",
+  "file": "TroLyGiayTo.html"
+}

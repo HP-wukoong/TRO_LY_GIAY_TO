@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.bak
+*.bak.html
+.DS_Store
+Thumbs.db
+# không đưa dữ liệu thật lên kho công khai
+*.xlsx
+*.xls
+SaoLuu_*.json
