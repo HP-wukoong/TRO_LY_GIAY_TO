@@ -126,8 +126,9 @@ const ktH=d=>(d.hs||[]).filter(w=>['ten','ns','cccd','ly','khoa'].some(k=>String
 const ktHang=(d,w)=>normH(w.hang)||normH((ktK(d).find(k=>key(k.khoa)===key(w.khoa))||{}).hang);
 /* Cán bộ / người nộp: hỗ trợ cả dữ liệu cũ (cb1, cb2, nop dạng chữ) */
 /* ===== PHIÊN BẢN: tăng mỗi lần thay đổi ===== */
-const APP_VER='2.2',APP_DATE='26/12/2026';
+const APP_VER='2.3',APP_DATE='26/12/2026';
 const CHANGELOG=[
+ ['2.3','26/12/2026','Sửa mẫu giấy: bấm ô xanh (chỗ tool tự điền) để đổi chữ in khi để trống, đổi thành chữ cố định hoặc xóa; rê chuột vào dòng để thêm dòng mới hoặc xóa hẳn dòng, số thứ tự mục (1. 2. … / a) b) …) tự đánh lại; có Hoàn tác và Hiện lại dòng đã xóa.'],
  ['2.2','26/12/2026','Bàn giao GPLX: kéo thả file Excel kết quả đạt (mỗi sheet một đợt), tích Đã nhận GPLX / Chưa in GPLX (tô màu, đẩy lên đầu, tìm nhanh, tích hàng loạt, hoàn tác), tự điền số bàn giao vào biên bản, xuất danh sách bàn giao ra Excel. Tự kiểm tra và tự cập nhật phiên bản mới từ GitHub. Mã nguồn tách thành src/ để dễ sửa.'],
  ['2.1','26/12/2026','Biên bản bàn giao GPLX: mẫu 1 thêm dòng TỔNG SỐ tự cộng số lượng; thêm mẫu 2 “Bàn giao GPLX và hồ sơ gốc” (chọn ở ô Mẫu biên bản).'],
  ['2.0','24/12/2026','In nhanh có hộp thiết lập trước khi in: chọn khổ giấy (theo mẫu, A4, A5, A3), hướng dọc hoặc ngang, chỉnh tỉ lệ bằng kéo tay (kéo góc, thanh trượt, lăn chuột) và kéo để dời vị trí; tự nhớ thiết lập riêng cho từng mẫu.'],
@@ -547,6 +548,7 @@ const WNS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const SERIF="'Times New Roman','Liberation Serif','Tinos',serif";
 const TPLC={};let TPL_READY=null;
 const FIELD_LABEL={c_cb:'Cán bộ kiểm tra',p_stt:'STT',p_xh:'Ông/Bà',p_ten:'Người nộp',gio:'giờ',ngay_kt:'ngày kiểm tra',ngay_sh:'ngày sát hạch',cb1:'Cán bộ 1',cb2:'Cán bộ 2',nop_xh:'Ông/Bà',nop:'Người nộp',tong_hs:'Tổng HS',hop_le:'Hợp lệ',thi_moi:'Thi mới',thi_lai:'Thi lại',khong_hl:'Không hợp lệ',k_khoa:'Khóa',k_tong:'Tổng',h_tong:'Tổng hợp lệ',d_stt:'STT',d_ten:'Họ tên',d_ns:'Ngày sinh',d_cccd:'CCCD',d_hang:'Hạng',d_ly:'Lý do',ng_d:'ngày',ng_m:'tháng',ng_y:'năm',a_dia_chi:'Địa chỉ bên A',a_dt:'Điện thoại bên A',a_xh:'Ông/Bà',a_ten:'Đại diện bên A',a_cv:'Chức vụ bên A',b_dia_chi:'Địa chỉ bên B',b_dt:'Điện thoại bên B',b_xh:'Ông/Bà',b_ten:'Đại diện bên B',b_cv:'Chức vụ bên B',ky_a:'Tên ký bên A',ky_gap:'khoảng cách',ky_b:'Tên ký bên B',g_stt:'STT',g_ten:'Tên',g_qc:'Quy cách',g_dvt:'ĐVT',g_sl:'Số lượng',g_gc:'Ghi chú',ho_ten:'Họ tên',chuc_vu:'Chức vụ',bo_phan:'Bộ phận',so_ngay:'Số ngày',nam_phep:'Năm phép',tu_d:'ngày',tu_m:'tháng',tu_y:'năm',den_d:'ngày',den_m:'tháng',den_y:'năm',ly_do:'Lý do',ly_do2:'Lý do (dòng 2)',noi_nghi:'Nơi nghỉ',nd_d:'ngày',nd_m:'tháng',nd_y:'năm',chung_nhan:'Chứng nhận của',so:'Số',ngay_don:'Ngày làm đơn',cap_d:'ngày',cap_m:'tháng',cap_y:'năm',xe:'Biển số xe',tu_ngay:'Từ ngày',den_ngay:'Đến ngày',ra_gio:'giờ',ra_phut:'phút',ra_ngay:'ngày',ra_thang:'tháng',ra_nam:'năm',ve_gio:'giờ',ve_phut:'phút',ve_ngay:'ngày',ve_thang:'tháng',ve_x:'…',ve_nam:'năm',tong_tg:'Tổng thời gian',don_d:'ngày',don_m:'tháng',don_y:'năm'};
+Object.entries({ky_th:'tháng kỳ SH',ky_nam:'năm kỳ SH',gio:'giờ',phut:'phút',tai:'địa điểm',a_dv:'đơn vị giao',b_dv:'đơn vị nhận',sl:'số lượng',khong_du:'số HS thiếu',ky_a:'tên bên giao',ky_b:'tên bên nhận',tong_sl:'tổng số lượng',a_ten:'đại diện bên giao',a_cv:'chức vụ bên giao',b_ten:'đại diện bên nhận',b_cv:'chức vụ bên nhận'}).forEach(([k,v])=>{if(!FIELD_LABEL[k])FIELD_LABEL[k]=v});
 const fieldLabel=k=>FIELD_LABEL[k]||(/^(k|h)_/.test(k)?k.slice(2):/^lr\d_/.test(k)?'số':null)||(k.match(/^r(\d)_(\w+)$/)?{stt:'STT',a:'cột 1',b:'cột 2',c:'cột 3',d:'cột 4'}[k.split('_')[1]]:k);
 function loadTemplates(){
   if(TPL_READY)return TPL_READY;
@@ -555,12 +557,52 @@ function loadTemplates(){
     TPLC[k]={doc:await g('word/document.xml'),styles:await g('word/styles.xml'),numbering:await g('word/numbering.xml'),settings:await g('word/settings.xml'),theme:await g('word/theme/theme1.xml')};
   }));return TPL_READY;
 }
-/* sửa mẫu: thay nội dung w:t theo thứ tự */
-function applyEdits(xml,ed){if(!ed||!Object.keys(ed).length)return xml;let i=-1;
-  return xml.replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:t(?:\s[^>]*)?\/>/g,m=>{i++;return (i in ed)?`<w:t xml:space="preserve">${xesc(ed[i])}</w:t>`:m})}
+/* sửa mẫu — các khóa trong S.tplEdits[mẫu]:
+   "<số>"  : nội dung mới của chữ (w:t) thứ <số> trong mẫu gốc (có thể chứa chỗ điền {{...}})
+   "d<số>" : xóa dòng (đoạn w:p) thứ <số> của mẫu gốc
+   "a<số>" : [các dòng thêm mới] ngay dưới dòng thứ <số>
+   Có xóa/thêm dòng thì số thứ tự mục (1. 2. … / a) b) …) trong cùng danh sách được đánh lại.
+   mark=true (màn hình sửa mẫu): gắn chỉ số gốc vào XML để biết người dùng đang sửa chỗ nào. */
+const XMLNS_XML='http://www.w3.org/XML/1998/namespace';
+const NUMRE=/^(\s*)(\d{1,3}|[a-zđ])([.)])(\s)/;
+function applyEdits(xml,ed,mark){ed=ed||{};const keys=Object.keys(ed);const struct=keys.some(k=>/^[ad]\d+$/.test(k));
+  if(!mark&&!struct){if(!keys.length)return xml;let i=-1;
+    return xml.replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:t(?:\s[^>]*)?\/>/g,m=>{i++;return (i in ed)?`<w:t xml:space="preserve">${xesc(ed[i])}</w:t>`:m})}
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  [...doc.getElementsByTagNameNS(WNS,'t')].forEach((t,i)=>{if(i in ed){t.textContent=ed[i];t.setAttributeNS(XMLNS_XML,'xml:space','preserve')}if(mark)t.setAttribute('ti',i)});
+  const ps=[...doc.getElementsByTagNameNS(WNS,'p')];if(mark)ps.forEach((p,i)=>p.setAttribute('pi',i));
+  const touched=new Set();keys.forEach(k=>{const m=k.match(/^[ad](\d+)$/);if(m&&ps[+m[1]])touched.add(ps[+m[1]].parentNode)});
+  touched.forEach(par=>numRuns(par).forEach(run=>run.forEach(x=>x.p._start=run[0].n)));
+  for(const k of keys){const m=k.match(/^a(\d+)$/);if(!m||!ps[+m[1]])continue;let after=ps[+m[1]];
+    (ed[k]||[]).forEach((txt,j)=>{const c=cloneLine(doc,ps[+m[1]],txt);if(mark){c.setAttribute('ins',m[1]+'.'+j);c.getElementsByTagNameNS(WNS,'t')[0].setAttribute('ins',m[1]+'.'+j)}after.after(c);after=c})}
+  for(const k of keys){const m=k.match(/^d(\d+)$/);if(!m||!ps[+m[1]])continue;const p=ps[+m[1]],par=p.parentNode;
+    const only=par.localName==='tc'&&[...par.children].filter(x=>x.localName==='p').length===1;
+    if(only||kid(kid(p,'pPr'),'sectPr'))[...p.children].forEach(c=>{if(c.localName!=='pPr')c.remove()});else p.remove()}
+  touched.forEach(par=>numRuns(par).forEach(run=>{const st=(run.find(x=>x.p._start!=null)||{p:{_start:run[0].n}}).p._start;
+    run.forEach((x,i)=>{const v=typeof st==='number'?String(st+i):String.fromCharCode(st.charCodeAt(0)+i);if(v!==String(x.n))setLineNum(x.p,v)})}));
+  let out=new XMLSerializer().serializeToString(doc);
+  if(!out.startsWith('<?xml')&&xml.startsWith('<?xml'))out=xml.slice(0,xml.indexOf('?>')+2)+out;
+  return out}
+const lineText=p=>[...p.getElementsByTagNameNS(WNS,'t')].map(t=>t.textContent).join('');
+/* các nhóm đoạn liền nhau bắt đầu bằng “1.” “2)” “a.” … (cùng kiểu số, cùng dấu) */
+function numRuns(par){const runs=[];let run=null;
+  for(const el of par.children){if(el.localName!=='p'){run=null;continue}const tx=lineText(el);const m=tx.startsWith('{{')?null:tx.match(NUMRE);
+    if(!m){if(tx.trim())run=null;continue}const dig=/\d/.test(m[2]);const n=dig?+m[2]:m[2];
+    if(run&&run.kind===(dig?'d':'l')+m[3])run.push({p:el,n});else{run=[{p:el,n}];run.kind=(dig?'d':'l')+m[3];runs.push(run)}}
+  return runs}
+function setLineNum(p,v){for(const t of p.getElementsByTagNameNS(WNS,'t')){const s=t.textContent;if(!s.trim())continue;
+  if(/^\s*(\d{1,3}|[a-zđ])$/.test(s)){t.textContent=s.replace(/(\d{1,3}|[a-zđ])/,v);return}
+  const m=s.match(/^(\s*)(\d{1,3}|[a-zđ])([.)])/);if(m)t.textContent=m[1]+v+s.slice(m[1].length+m[2].length);return}}
+/* dòng mới: giữ định dạng của dòng phía trên, chỉ 1 đoạn chữ */
+function cloneLine(doc,p,txt){const c=p.cloneNode(true);c.removeAttribute('pi');c.removeAttribute('ins');
+  const r0=[...c.children].find(x=>x.localName==='r'&&x.getElementsByTagNameNS(WNS,'t').length);
+  [...c.children].forEach(x=>{if(x.localName!=='pPr'&&x!==r0)x.remove()});const sp=kid(kid(c,'pPr'),'sectPr');if(sp)sp.remove();
+  let r=r0;if(!r){r=doc.createElementNS(WNS,'w:r');const mrp=kid(kid(c,'pPr'),'rPr');if(mrp)r.appendChild(mrp.cloneNode(true));c.appendChild(r)}
+  [...r.children].forEach(x=>{if(x.localName!=='rPr')x.remove()});
+  const t=doc.createElementNS(WNS,'w:t');t.setAttributeNS(XMLNS_XML,'xml:space','preserve');t.textContent=txt;r.appendChild(t);return c}
 const TPL_GEN={xe_km:'A4',xe_sh:'A4'};
 const TPL_SHIFT={bg:{gen:'tong',at:31,by:2}};
-const tplEdits=k=>{const T=S.tplEdits||{};const sh=TPL_SHIFT[k];if(sh&&T[k]&&(S.tplGen||{})[k]!==sh.gen){const o=T[k],n={};for(const i in o)n[+i>=sh.at?+i+sh.by:i]=o[i];T[k]=n;S.tplGen=S.tplGen||{};S.tplGen[k]=sh.gen}if(TPL_GEN[k]&&T[k]&&(S.tplGen||{})[k]!==TPL_GEN[k])delete T[k];return T[k]||{}};
+const tplEdits=k=>{const T=S.tplEdits||{};const sh=TPL_SHIFT[k];if(sh&&T[k]&&(S.tplGen||{})[k]!==sh.gen){const o=T[k],n={};for(const i in o){if(/^\d+$/.test(i))n[+i>=sh.at?+i+sh.by:i]=o[i];else n[i]=o[i]}T[k]=n;S.tplGen=S.tplGen||{};S.tplGen[k]=sh.gen}if(TPL_GEN[k]&&T[k]&&(S.tplGen||{})[k]!==TPL_GEN[k])delete T[k];return T[k]||{}};
 
 /* ---------- tiện ích XML ---------- */
 const kid=(el,n)=>{if(!el)return null;for(const c of el.children)if(c.localName===n)return c;return null};
@@ -695,11 +737,12 @@ function renderPara(ctx,p,o){
   const hasTab=all.some(x=>x.k==='tab');
   const base=`position:relative;margin:${pp.before}pt 0 ${pp.after}pt 0;padding-top:0;padding-bottom:0;text-align:${align};${align==='justify'&&ctx.compat>=15?'word-spacing:-0.05em;':''}${lhCss}font-size:${markRp.sz}pt;font-family:${fam(markRp.font)};`;
   const pageBrk=all.some(x=>x.k==='col')?'break-after:column;':'';
+  const da=o.mode!=='edit'?'':p.hasAttribute('ins')?` data-ins="${p.getAttribute('ins')}"`:p.hasAttribute('pi')?` data-pi="${p.getAttribute('pi')}"`:'';
   if(!hasTab){
     let inner='';for(const it of all){if(it.k==='t')inner+=textHTML(it,o.mode);else if(it.k==='br')inner+='<br>'}
     if(!all.some(x=>x.k==='t'&&x.text.length))inner+=`<span style="${rCss(markRp)}">​</span>`;
     const ti=pp.first?`text-indent:${pp.first}pt;`:pp.hang?`text-indent:${-pp.hang}pt;`:'';
-    return `<div class="wp" style="${base}padding-left:${pp.indL}pt;padding-right:${pp.indR}pt;${ti}white-space:pre-wrap;${pageBrk}">${shapes?`<div style="position:absolute;left:${pp.indL}pt;top:0;width:0;height:0">${shapes}</div>`:''}${inner}</div>`;
+    return `<div class="wp"${da} style="${base}padding-left:${pp.indL}pt;padding-right:${pp.indR}pt;${ti}white-space:pre-wrap;${pageBrk}">${shapes?`<div style="position:absolute;left:${pp.indL}pt;top:0;width:0;height:0">${shapes}</div>`:''}${inner}</div>`;
   }
   /* có tab: dàn từng dòng theo điểm dừng tab */
   const lines=[[]];for(const it of all){if(it.k==='br')lines.push([]);else lines[lines.length-1].push(it)}
@@ -722,9 +765,9 @@ function renderPara(ctx,p,o){
   });
   if(fallback){/* quá dài: hiển thị thường, tab = khoảng trắng */
     let inner='';for(const it of all){if(it.k==='t')inner+=textHTML(it,o.mode);else if(it.k==='tab')inner+='<span style="display:inline-block;width:36pt"></span>';else if(it.k==='br')inner+='<br>'}
-    return `<div class="wp" style="${base}padding-left:${pp.indL}pt;padding-right:${pp.indR}pt;white-space:pre-wrap">${shapes?`<div style="position:absolute;left:${pp.indL}pt;top:0">${shapes}</div>`:''}${inner}</div>`;
+    return `<div class="wp"${da} style="${base}padding-left:${pp.indL}pt;padding-right:${pp.indR}pt;white-space:pre-wrap">${shapes?`<div style="position:absolute;left:${pp.indL}pt;top:0">${shapes}</div>`:''}${inner}</div>`;
   }
-  return `<div class="wp" style="${base}text-align:left;${pageBrk}">${shapes?`<div style="position:absolute;left:${pp.indL}pt;top:0">${shapes}</div>`:''}${lineHtml.join('')}</div>`;
+  return `<div class="wp"${da} style="${base}text-align:left;${pageBrk}">${shapes?`<div style="position:absolute;left:${pp.indL}pt;top:0">${shapes}</div>`:''}${lineHtml.join('')}</div>`;
 }
 function bCss(e){if(!e)return null;const v=av(e);if(!v||v==='nil'||v==='none')return 'none';const sz=Math.max((+av(e,'sz')||4)/8,.5);const c=av(e,'color');return `${sz}pt ${v==='double'?'double':v==='dotted'?'dotted':v==='dashed'?'dashed':'solid'} ${c&&c!=='auto'?'#'+c:'#000'}`}
 const bwOf=b=>{const m=/^([\d.]+)pt/.exec(b||'');return m?+m[1]:0};
@@ -762,7 +805,7 @@ function renderBlocks(ctx,els,o){let h='';let prevAA=0;for(const el of els){cons
 /* toàn bộ tài liệu → <section class="wsheet"> */
 function renderWord(parts,mode){
   const ctx=wctx(parts);ctx.cnt={};const body=ctx.doc.getElementsByTagNameNS(WNS,'body')[0];
-  if(mode==='edit'){let i=0;for(const t of ctx.doc.getElementsByTagNameNS(WNS,'t'))t._ti=i++}
+  if(mode==='edit'){let i=0;for(const t of ctx.doc.getElementsByTagNameNS(WNS,'t')){t._ti=t.hasAttribute('ins')?'i'+t.getAttribute('ins'):t.hasAttribute('ti')?t.getAttribute('ti'):i;i++}}
   // tách các phần theo dấu ngắt phần (sectPr nằm trong đoạn cuối mỗi phần)
   const secs=[];let curEls=[];
   for(const el of body.children){if(el.localName==='sectPr')continue;curEls.push(el);
@@ -806,7 +849,7 @@ function layoutColumns(root){
 /* mẫu (đã áp sửa) + dữ liệu → HTML */
 function sheetFromTpl(r,mode){
   const k=tplKey(r);const parts=TPLC[k];if(!parts)throw new Error('Mẫu chưa sẵn sàng');
-  let doc=applyEdits(parts.doc,tplEdits(k));if(mode!=='edit')doc=tplFill(doc,vals(r.type,r.d));
+  let doc=applyEdits(parts.doc,tplEdits(k),mode==='edit');if(mode!=='edit')doc=tplFill(doc,vals(r.type,r.d));
   return renderWord({...parts,doc},mode);
 }
 
@@ -1022,37 +1065,93 @@ const TPL_REC={kt:{type:'kt',d:{khoa:[],hs:[],cb:[],nop:[]}},bg:{type:'bg',d:{ro
 let tplSel='np';const ORIGT={};
 function origTexts(k){if(!ORIGT[k]){const d=new DOMParser().parseFromString(TPLC[k].doc,'application/xml');ORIGT[k]=[...d.getElementsByTagNameNS(WNS,'t')].map(t=>t.textContent)}return ORIGT[k]}
 function vTpl(m){
-  m.innerHTML=`<div class="pagehead"><div><h1>Sửa mẫu giấy</h1><p>Bấm thẳng vào chữ trên tờ giấy để sửa nội dung chung (Kính gửi, cam kết, địa danh…). Ô xanh là chỗ tool tự điền, không sửa được. Thay đổi lưu ngay và áp dụng cho cả In nhanh lẫn file Word.</p></div></div>
+  m.innerHTML=`<div class="pagehead"><div><h1>Sửa mẫu giấy</h1><p>Bấm thẳng vào chữ trên tờ giấy để sửa. <b>Ô xanh</b> là chỗ tool tự điền: bấm vào để đổi chữ in khi để trống, đổi thành chữ cố định hoặc xóa. Rê chuột vào một dòng để <b>thêm dòng</b> hoặc <b>xóa dòng</b>, số thứ tự mục (1. 2. … / a) b) …) tự đánh lại. Thay đổi lưu ngay, áp dụng cho cả In nhanh lẫn file Word.</p></div></div>
   <section class="card" style="margin-bottom:16px"><div class="toolbar" style="border-bottom:0">
    <div class="seg" role="group" aria-label="Chọn mẫu">${TPL_LIST.map(([k,l])=>`<button data-tk="${k}" class="${tplSel===k?'on':''}">${l}${Object.keys(tplEdits(k)).length?' •':''}</button>`).join('')}</div>
    <span class="spacer"></span><span class="muted small" id="tpCount"></span>
+   <button class="btn sm ghost" id="tpUndo" disabled title="Hoàn tác (Ctrl+Z)">Hoàn tác</button><button class="btn sm ghost" id="tpUndel" hidden></button>
    <button class="btn sm" id="tpDl">${ico('word')}Tải mẫu trắng (Word)</button><button class="btn sm dang" id="tpReset">Khôi phục mẫu gốc</button></div></section>
   <div class="desk" id="tpDesk"><div id="tpBox" style="transform-origin:top left"></div></div>
-  <p class="muted small" style="margin-top:8px">Chỉ sửa được chữ. Muốn đổi bố cục (thêm dòng, đổi cỡ chữ, thêm ô điền) thì sửa file Word mẫu rồi gửi lại để cập nhật tool.</p>`;
-  $$('[data-tk]',m).forEach(b=>b.onclick=()=>{tplSel=b.dataset.tk;vTpl(m)});
+  <p class="muted small" style="margin-top:8px">Dòng thêm mới lấy định dạng của dòng phía trên. Muốn đổi cỡ chữ, kẻ bảng hay thêm ô điền mới thì sửa file Word mẫu rồi gửi lại để cập nhật tool.</p>`;
+  $$('[data-tk]',m).forEach(b=>b.onclick=()=>{tplSel=b.dataset.tk;TPU.length=0;vTpl(m)});
   $('#tpDl').onclick=()=>exportDocx(TPL_REC[tplSel],true).then(()=>toast('Đã tải mẫu trắng (đã gồm các chỗ bạn sửa).'));
   $('#tpReset').onclick=()=>{if(!Object.keys(tplEdits(tplSel)).length){toast('Mẫu này chưa có chỗ nào được sửa.');return}
-    if(confirm('Bỏ hết các chỗ đã sửa, quay về đúng mẫu gốc?')){delete S.tplEdits[tplSel];persist();vTpl(m);toast('Đã khôi phục mẫu gốc.')}};
+    if(confirm('Bỏ hết các chỗ đã sửa, quay về đúng mẫu gốc?')){tpSnap();delete S.tplEdits[tplSel];persist();vTpl(m);toast('Đã khôi phục mẫu gốc. Bấm Hoàn tác nếu nhầm.')}};
   loadTemplates().then(()=>drawTpl());
 }
+/* ---- màn hình sửa mẫu ---- */
+const TPU=[];  // lịch sử để hoàn tác (ảnh chụp các chỗ sửa của mẫu đang mở)
+const tpE=()=>{S.tplEdits=S.tplEdits||{};const k=tplSel;if(TPL_GEN[k]||TPL_SHIFT[k]){S.tplGen=S.tplGen||{};S.tplGen[k]=(TPL_GEN[k]||TPL_SHIFT[k].gen)}return S.tplEdits[k]=S.tplEdits[k]||{}};
+const tpClean=()=>{const E=S.tplEdits&&S.tplEdits[tplSel];if(E&&!Object.keys(E).length)delete S.tplEdits[tplSel]};
+function tpSnap(){TPU.push(JSON.stringify(tplEdits(tplSel)));if(TPU.length>80)TPU.shift();const u=$('#tpUndo');if(u)u.disabled=false}
+function tpCommit(msg){tpClean();persist();drawTpl();if(msg)toast(msg)}
 function drawTpl(){
   const box=$('#tpBox'),desk=$('#tpDesk');if(!box)return;
   const k=tplSel,ed=tplEdits(k),orig=origTexts(k);
   const o=sheetFromTpl(TPL_REC[k],'edit');box.style.zoom=1;box.innerHTML=o.html;layoutDoc(box);
-  $$('.wed',box).forEach(e=>{if(e.dataset.ti in ed)e.classList.add('mod')});
+  $$('.wed',box).forEach(e=>{const ti=e.dataset.ti;if(ti in ed||ti[0]==='i')e.classList.add('mod')});
+  $$('.wph',box).forEach(e=>{const ti=e.dataset.ti;if(/^\d+$/.test(ti)&&orig[ti]!=null&&!orig[ti].includes(e.dataset.raw))e.classList.add('mod')});
   const sc=Math.min(1.4,(desk.clientWidth-44)/Math.max(...[...box.children].map(x=>x.offsetWidth)));box.style.zoom=sc;
-  const n=Object.keys(ed).length;$('#tpCount').textContent=n?`Đã sửa ${n} chỗ`:'Đang giống mẫu gốc';
-  let changed=false;
+  const n=Object.keys(ed).length,nd=Object.keys(ed).filter(x=>/^d\d+$/.test(x)).length;
+  $('#tpCount').textContent=n?`Đã sửa ${n} chỗ`:'Đang giống mẫu gốc';
+  const ud=$('#tpUndel');ud.hidden=!nd;ud.textContent=`Hiện lại ${nd} dòng đã xóa`;
+  ud.onclick=()=>{tpSnap();const E=tpE();Object.keys(E).filter(x=>/^d\d+$/.test(x)).forEach(x=>delete E[x]);tpCommit('Đã hiện lại các dòng đã xóa.')};
+  $('#tpUndo').disabled=!TPU.length;
+  $('#tpUndo').onclick=()=>{const s=TPU.pop();if(s==null)return;S.tplEdits=S.tplEdits||{};const v=JSON.parse(s);if(Object.keys(v).length)S.tplEdits[k]=v;else delete S.tplEdits[k];tpCommit('Đã hoàn tác.')};
+  /* sửa chữ */
+  let changed=false,snapped=false;
+  box.onfocusin=e=>{if(e.target.closest('.wed')&&!snapped){tpSnap();snapped=true}};
   box.oninput=e=>{const t=e.target.closest('.wed');if(!t)return;const ti=t.dataset.ti;
     const txt=$$(`[data-ti="${ti}"]`,box).map(x=>x.classList.contains('wph')?x.dataset.raw:x.textContent).join('');
-    S.tplEdits=S.tplEdits||{};if(TPL_GEN[k]||TPL_SHIFT[k]){S.tplGen=S.tplGen||{};S.tplGen[k]=(TPL_GEN[k]||TPL_SHIFT[k].gen)}const E=S.tplEdits[k]=S.tplEdits[k]||{};
-    if(txt===orig[ti])delete E[ti];else E[ti]=txt;if(!Object.keys(E).length)delete S.tplEdits[k];
-    $$(`.wed[data-ti="${ti}"]`,box).forEach(x=>x.classList.toggle('mod',ti in (S.tplEdits[k]||{})));
+    const E=tpE();
+    if(ti[0]==='i'){const [pi,j]=ti.slice(1).split('.');(E['a'+pi]=E['a'+pi]||[])[+j]=txt}
+    else{if(txt===orig[ti])delete E[ti];else E[ti]=txt}
+    tpClean();$$(`.wed[data-ti="${ti}"]`,box).forEach(x=>x.classList.add('mod'));
     changed=true;clearTimeout(drawTpl._t);drawTpl._t=setTimeout(()=>{persist();const c=Object.keys(tplEdits(k)).length;$('#tpCount').textContent=c?`Đã sửa ${c} chỗ, đã lưu`:'Đang giống mẫu gốc'},400)};
   box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
-  box.onfocusout=()=>{if(changed){changed=false;setTimeout(()=>{if(!box.contains(document.activeElement))drawTpl()},50)}};
+  box.onfocusout=()=>{setTimeout(()=>{if(!box.contains(document.activeElement)){snapped=false;if(changed){changed=false;drawTpl()}}},50)};
+  /* chỗ điền (ô xanh): bấm để chỉnh */
+  box.onclick=e=>{const c=e.target.closest('.wph');if(c){e.preventDefault();tpPhPop(c,box)}};
+  /* thanh nút theo dòng: thêm / xóa */
+  let bar=$('#tpLine');if(!bar){bar=document.createElement('div');bar.id='tpLine';bar.innerHTML=`<button type="button" data-a="add" title="Thêm 1 dòng ngay dưới dòng này">${ico('plus')}<span>Thêm dòng</span></button><button type="button" data-a="del" title="Xóa hẳn dòng này">${ico('trash')}<span>Xóa dòng</span></button>`;desk.style.position='relative';desk.appendChild(bar)}
+  bar.hidden=true;let curP=null;
+  desk.onmousemove=e=>{if(e.target.closest('#tpLine')||e.target.closest('.tppop'))return;const p=e.target.closest('.wp[data-pi],.wp[data-ins]');
+    if(!p||!box.contains(p)){return}curP=p;const r=p.getBoundingClientRect(),d=desk.getBoundingClientRect(),sh=p.closest('.wsheet').getBoundingClientRect();
+    bar.hidden=false;bar.style.top=(r.top-d.top+desk.scrollTop+Math.min(r.height,22)/2-13)+'px';bar.style.left=Math.max(4,sh.right-d.left-bar.offsetWidth-6)+'px';
+    $$('.wp.tphot',box).forEach(x=>x!==p&&x.classList.remove('tphot'));p.classList.add('tphot')};
+  desk.onmouseleave=()=>{bar.hidden=true;$$('.wp.tphot',box).forEach(x=>x.classList.remove('tphot'))};
+  bar.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!curP)return;tpSnap();const E=tpE();
+    const tx=curP.textContent.replace(/\u200b/g,''),m=tx.match(NUMRE),def=(m?m[1]+m[2]+m[3]+' ':'')+'Nội dung mới';
+    if(b.dataset.a==='add'){if(curP.dataset.ins){const [pi,j]=curP.dataset.ins.split('.');E['a'+pi].splice(+j+1,0,def)}else{const pi=curP.dataset.pi;(E['a'+pi]=E['a'+pi]||[]).unshift(def)}
+      tpCommit('Đã thêm 1 dòng. Bấm vào chữ “Nội dung mới” để sửa.')}
+    else{if(curP.dataset.ins){const [pi,j]=curP.dataset.ins.split('.');E['a'+pi].splice(+j,1);if(!E['a'+pi].length)delete E['a'+pi]}else E['d'+curP.dataset.pi]=1;
+      tpCommit(`Đã xóa dòng${m?', số thứ tự đã được đánh lại':''}. Bấm Hoàn tác nếu nhầm.`)}
+    bar.hidden=true};
 }
-
+/* bảng chỉnh 1 chỗ điền */
+function tpPhPop(c,box){
+  $$('.tppop').forEach(x=>x.remove());const ti=c.dataset.ti,raw=c.dataset.raw;PHRE.lastIndex=0;const m=PHRE.exec(raw);if(!m)return;
+  const [,key,fl,def]=m;const orig=origTexts(tplSel)[ti]||'';const origRaw=(orig.match(new RegExp('\\{\\{'+key+'(?:~\\w+)?\\|[^}]*\\}\\}'))||[])[0];
+  const pop=document.createElement('div');pop.className='tppop';pop.setAttribute('role','dialog');
+  pop.innerHTML=`<div class="hd"><b>Chỗ điền: ${esc(fieldLabel(key))}</b><button type="button" class="btn icon" data-x aria-label="Đóng">${ico('x')}</button></div>
+   <label>Chữ in ra khi chưa có dữ liệu<input class="in" data-def value="${esc(def)}" placeholder="(để trống: không in gì)"></label>
+   <div class="row"><button type="button" class="btn sm pri" data-save>Lưu</button>${origRaw&&origRaw!==raw?`<button type="button" class="btn sm ghost" data-restore>Như mẫu gốc</button>`:''}</div>
+   <hr><label>Đổi thành chữ cố định (không lấy dữ liệu nữa)<input class="in" data-fix placeholder="Gõ chữ muốn in cố định"></label>
+   <div class="row"><button type="button" class="btn sm" data-tofix>Đổi thành chữ cố định</button><button type="button" class="btn sm dang" data-del>Xóa chỗ điền này</button></div>`;
+  document.body.appendChild(pop);const r=c.getBoundingClientRect();
+  pop.style.top=Math.min(window.innerHeight-pop.offsetHeight-10,r.bottom+6)+'px';pop.style.left=Math.max(10,Math.min(window.innerWidth-pop.offsetWidth-10,r.left))+'px';
+  pop.querySelector('[data-def]').focus();
+  const put=(rep,msg)=>{tpSnap();const txt=$$(`[data-ti="${ti}"]`,box).map(x=>x===c?rep:x.classList.contains('wph')?x.dataset.raw:x.textContent).join('');const E=tpE();
+    if(ti[0]==='i'){const [pi,j]=ti.slice(1).split('.');E['a'+pi][+j]=txt}else if(txt===origTexts(tplSel)[ti])delete E[ti];else E[ti]=txt;close();tpCommit(msg)};
+  const close=()=>{pop.remove();document.removeEventListener('mousedown',out,true)};
+  const out=e=>{if(!pop.contains(e.target)&&e.target!==c)close()};setTimeout(()=>document.addEventListener('mousedown',out,true),0);
+  pop.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Enter'){e.preventDefault();(e.target.dataset.fix!=null?pop.querySelector('[data-tofix]'):pop.querySelector('[data-save]')).click()}};
+  pop.querySelector('[data-x]').onclick=close;
+  pop.querySelector('[data-save]').onclick=()=>put(`{{${key}${fl?'~'+fl:''}|${pop.querySelector('[data-def]').value.replace(/[{}]/g,'')}}}`,'Đã lưu chữ mặc định của chỗ điền.');
+  const rs=pop.querySelector('[data-restore]');if(rs)rs.onclick=()=>put(origRaw,'Đã đưa chỗ điền về như mẫu gốc.');
+  pop.querySelector('[data-tofix]').onclick=()=>{const v=pop.querySelector('[data-fix]').value;if(!v.trim()){pop.querySelector('[data-fix]').focus();toast('Gõ chữ muốn in cố định trước đã.','err');return}put(v,'Đã đổi thành chữ cố định.')};
+  pop.querySelector('[data-del]').onclick=()=>put('','Đã xóa chỗ điền. Bấm Hoàn tác nếu nhầm.');
+}
 /* ================= TỔNG QUAN ================= */
 function leaveTable(){const y=new Date().getFullYear();const m={};
   S.records.filter(r=>r.type==='np'&&(+r.d.nam_phep||(pd(r.d.tu_ngay)||new Date()).getFullYear())===y).forEach(r=>{const k=key(r.d.ho_ten);if(!k)return;m[k]=(m[k]||0)+(num(r.d.so_ngay)||0)});
