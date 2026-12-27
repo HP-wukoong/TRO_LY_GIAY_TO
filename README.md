@@ -40,10 +40,10 @@ Chạy hoàn toàn **offline trong một file HTML duy nhất**. Không cần c�
    - **Tích hàng loạt** bằng cách dán một cột số định danh từ Excel;
    - **Hoàn tác** bằng `Ctrl+Z`.
 4. Ai không được tích là người **bàn giao**. Số lượng tự điền vào biên bản: mẫu 1 điền vào bảng theo từng đợt, mẫu 2 điền vào ô số lượng.
-5. Bấm **Xuất danh sách bàn giao** để có file Excel gồm:
-   - sheet *Tổng hợp*;
-   - mỗi đợt một sheet *Danh sách bàn giao GPLX*, có dòng tổng (kèm số đọc bằng chữ) và chỗ ký hai bên;
-   - sheet *Không bàn giao* để đối chiếu.
+5. Bấm **Xuất danh sách bàn giao** để có file Excel theo mẫu *DANH SÁCH BÀN GIAO GPLX + HỒ SƠ*:
+   - mỗi đợt một sheet, gồm Ngày SH, Mã kỳ SH và **TỔNG SỐ = số chốt giao**;
+   - chỉ có người được bàn giao, đã loại người đã nhận và người chưa in GPLX;
+   - STT đánh lại từ 1.
 
 ## Cập nhật phiên bản
 
@@ -87,12 +87,12 @@ src/
 
 ### Sửa mẫu Word
 
-Mở `src/templates/<mẫu>.docx` bằng Word, sửa chữ nhưng **giữ nguyên các chỗ `{{...}}`**, lưu lại rồi build. Còn nội dung chung (Kính gửi, địa danh…) thì người dùng tự sửa được ngay trong tool, ở mục **Sửa mẫu giấy**.
+Mở `src/templates/<mẫu>.docx` bằng Word, sửa chữ nhưng **giữ nguyên các chỗ `{{...}}`**, lưu lại rồi build. Còn nội dung chung thì người dùng tự sửa được ngay trong tool, ở mục **Sửa mẫu giấy**: sửa chữ, chỉnh ô điền, thêm hoặc xóa dòng (số thứ tự tự đánh lại), in đậm, in nghiêng, gạch chân, IN HOA.
 
 Một số chỗ hay cần chỉnh:
 
 | Muốn đổi | Sửa ở |
 |---|---|
 | Trạng thái tích trong danh sách GPLX | `GX_ST` trong `modules/20-gplx.js` |
-| Tên đơn vị ở đầu danh sách xuất Excel | `GX_COMPANY` trong `modules/20-gplx.js` |
+| Tiêu đề / các cột của danh sách xuất Excel | `GX_XL_TITLE`, `GX_XL_COLS` trong `modules/20-gplx.js` |
 | Kho GitHub dùng để kiểm tra cập nhật | `UPD_REPO` trong `modules/30-update.js` |

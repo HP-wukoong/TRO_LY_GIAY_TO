@@ -37,7 +37,8 @@ async function xlsxRead(buf){
 /* Kiểu ô dùng khi ghi (chỉ số trong styles.xml bên dưới):
    0 thường | 1 tiêu đề lớn đậm giữa | 2 đậm giữa | 3 nghiêng giữa | 4 ô tiêu đề bảng (kẻ, đậm, nền xám, xuống dòng)
    5 ô bảng trái | 6 ô bảng giữa | 7 đậm trái | 8 ô bảng đậm giữa | 9 thường giữa | 10 đậm gạch chân giữa | 11 ô bảng đậm trái
-   12 ô bảng số (giữa) | 13 ô bảng tô vàng nhạt | 14 ô bảng tô xanh nhạt */
+   12 ô bảng số (giữa) | 13 ô bảng tô vàng nhạt | 14 ô bảng tô xanh nhạt
+   15 thường canh phải | 16 đậm giữa (không kẻ) */
 const XL_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="${XL_NS}"><fonts count="6">
 <font><sz val="12"/><name val="Times New Roman"/><family val="1"/></font>
@@ -53,7 +54,7 @@ const XL_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>
 <border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="15">
+<cellXfs count="17">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="center"/></xf>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
@@ -69,6 +70,8 @@ const XL_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="49" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
 <xf numFmtId="49" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
 /* sheets: [{name, cols:[độ rộng], rows:[[ô]], heights:{chỉ số dòng: cao}, merges:['A1:D1'],

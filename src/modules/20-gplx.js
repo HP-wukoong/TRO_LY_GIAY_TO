@@ -9,7 +9,6 @@
 
 const GX_ST={n:{l:'Đã nhận GPLX',sh:'Đã nhận',xl:14},c:{l:'Chưa in GPLX',sh:'Chưa in',xl:13}};
 const GX_COL={stt:0,sbd:1,ten:2,ns:3,cccd:4,noi:5,hang:6,nd:7};
-const GX_COMPANY=['CÔNG TY CP ĐÀO TẠO VÀ DỊCH VỤ','GIAO THÔNG VẬN TẢI BÌNH ĐỊNH'];
 /* hạng in vào bảng biên bản: “A1m” trong file sát hạch mô tô -> “A1” như các biên bản trước. Sửa ở đây nếu cần. */
 const gxHangBB=h=>String(h||'').trim().replace(/^(A1|A)m$/i,'$1');
 
@@ -211,63 +210,35 @@ function gxBulk(d,V,setSt,msg,changed){
     close();msg(`Đã tích ${ok} người là “${GX_ST[s].l}”.${miss.length?` Không tìm thấy ${miss.length}: ${miss.slice(0,6).join(', ')}${miss.length>6?'…':''}.`:''}${amb.length?` Trùng nhiều người (chưa tích) ${amb.length}: ${amb.slice(0,6).join(', ')} — dùng số định danh.`:''}`,miss.length||amb.length?'err':'ok');changed()};
 }
 
-/* ---------- đọc số thành chữ (cho dòng tổng cộng) ---------- */
-function gxDocSo(n){
-  n=Math.floor(+n);if(!isFinite(n)||n<0)return '';if(n===0)return 'Không';
-  const cs=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
-  const ba=(x,full)=>{const t=Math.floor(x/100),c=Math.floor(x%100/10),d=x%10;let s=[];
-    if(full||t)s.push(cs[t]+' trăm');
-    if(c>1){s.push(cs[c]+' mươi');if(d===1)s.push('mốt');else if(d===5)s.push('lăm');else if(d)s.push(cs[d])}
-    else if(c===1){s.push('mười');if(d===5)s.push('lăm');else if(d)s.push(cs[d])}
-    else if(d){if(full||t)s.push('lẻ');s.push(cs[d])}
-    return s.join(' ')};
-  const u=['',' nghìn',' triệu',' tỷ'];const parts=[];let i=0;
-  while(n>0){parts.unshift({v:n%1000,u:u[i]});n=Math.floor(n/1000);i++}
-  const s=parts.map((p,j)=>p.v?ba(p.v,j>0)+p.u:'').filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  return s.charAt(0).toUpperCase()+s.slice(1);
-}
-
-/* ---------- xuất danh sách đã chốt (Excel) ---------- */
+/* ---------- xuất danh sách đã chốt (Excel) ----------
+   Theo mẫu “DANH SÁCH BÀN GIAO GPLX + HỒ SƠ” của CSHN: mỗi đợt một sheet,
+   chỉ gồm người được bàn giao (đã loại Đã nhận GPLX và Chưa in GPLX), TỔNG SỐ = số chốt giao.
+   Đổi tiêu đề: GX_XL_TITLE. Đổi cột: GX_XL_COLS (tiêu đề, độ rộng, lấy dữ liệu, kiểu ô). */
+const GX_XL_TITLE='DANH SÁCH BÀN GIAO GPLX + HỒ SƠ';
+const GX_XL_COLS=[
+  ['STT',5,(r,n)=>n,12],
+  ['SBD',6,r=>r[GX_COL.sbd],6],
+  ['Họ và tên',27,r=>r[GX_COL.ten],5],
+  ['Ngày sinh',11.5,r=>r[GX_COL.ns],6],
+  ['Số định danh',14.5,r=>r[GX_COL.cccd],6],
+  ['Hạng GPLX',11,r=>r[GX_COL.hang],6],
+  ['Nội dung sát hạch',11,r=>r[GX_COL.nd],5],
+  ['Kết quả',8.5,()=>'Đạt',6],
+  ['Ghi chú',10,()=>'',6]];
 async function gxExport(d){
   if(!gxHas(d)){toast('Chưa có danh sách để xuất.','err');return}
   const T=gxTotal(d);if(T.bg<=0){toast('Không còn ai để bàn giao.','err');return}
-  const m2=d.mau==='2',ngayBB=dmy(d.ngay_lap)||dmy(todayISO());
-  const kem=`(Kèm theo Biên bản bàn giao GPLX${m2?' và hồ sơ gốc':''} ngày ${ngayBB})`;
-  const aTen=d.a_ten?titleCase(d.a_ten):'',bTen=m2?(d.b2_ten?titleCase(d.b2_ten):''):(d.b_ten?titleCase(d.b_ten):'');
-  const bNhan=m2?(d.b2_dv||''):(d.b_dia_chi||'');
-  /* 2 khối trái/phải (tên đơn vị | quốc hiệu, bên giao | bên nhận): trái = cột A..L, phải = cột R..cuối (chỉ số từ 0) */
-  const pair=(L,R,a,b)=>{const r=[a];for(let i=1;i<R;i++)r.push(null);r.push(b);return r};
-  const head=(ncol,title,sub,sub2,L=Math.floor(ncol/2)-1,R=Math.floor(ncol/2)+1)=>{const last=xlColName(ncol-1);
-    const rows=[pair(L,R,{v:GX_COMPANY[0],s:2},{v:'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',s:2}),pair(L,R,{v:GX_COMPANY[1],s:10},{v:'Độc lập - Tự do - Hạnh phúc',s:10}),[],[{v:title,s:1}],[{v:sub,s:9}],[{v:sub2,s:3}],[]];
-    const merges=[1,2].flatMap(r=>[`A${r}:${xlColName(L)}${r}`,`${xlColName(R)}${r}:${last}${r}`]).concat([`A4:${last}4`,`A5:${last}5`,`A6:${last}6`]);
-    return {rows,merges,heights:{3:24,5:30},L,R}};
-  const sign=(S,ncol,L,R)=>{const last=xlColName(ncol-1),r0=S.rows.length+1;
-    S.rows.push([],pair(L,R,{v:'ĐẠI DIỆN BÊN GIAO',s:2},{v:'ĐẠI DIỆN BÊN NHẬN',s:2}),pair(L,R,{v:'(Ký và ghi rõ họ tên)',s:3},{v:'(Ký và ghi rõ họ tên)',s:3}),[],[],[],[],pair(L,R,{v:aTen,s:2},{v:bTen,s:2}));
-    [1,2,7].forEach(o=>S.merges.push(`A${r0+o}:${xlColName(L)}${r0+o}`,`${xlColName(R)}${r0+o}:${last}${r0+o}`))};
-  const sheets=[];
-  // 1) Tổng hợp
-  {const H=head(8,'TỔNG HỢP BÀN GIAO GPLX',`Bên nhận: ${bNhan||'…'}`,kem,2,3);
-    const S={name:'Tổng hợp',cols:[6,14,30,8,11,11,11,12],rows:H.rows,merges:H.merges,heights:H.heights};
-    S.rows.push(['STT','Ngày sát hạch','Mã kỳ sát hạch','Hạng','Tổng số đạt','Đã nhận GPLX','Chưa in GPLX','Bàn giao'].map(v=>({v,s:4})));S.heights[S.rows.length-1]=33;
-    d.ds.dots.forEach((o,i)=>{const x=gxCount(o);S.rows.push([{v:i+1,s:12},{v:gxNgay(o),s:6},{v:o.ma||o.sheet,s:5},{v:o.hang,s:6},{v:x.tong,s:12},{v:x.n,s:12},{v:x.c,s:12},{v:x.bg,s:8}])});
-    S.rows.push([{v:'TỔNG CỘNG',s:8},{s:8},{s:8},{s:8},{v:T.tong,s:8},{v:T.n,s:8},{v:T.c,s:8},{v:T.bg,s:8}]);S.merges.push(`A${S.rows.length}:D${S.rows.length}`);
-    S.rows.push([],[{v:`Tổng số GPLX bàn giao: ${T.bg} (${gxDocSo(T.bg)} GPLX).`,s:7}]);S.merges.push(`A${S.rows.length}:H${S.rows.length}`);
-    sign(S,8,H.L,H.R);sheets.push(S)}
-  // 2) Mỗi đợt một sheet: người bàn giao
+  const N=GX_XL_COLS.length,last=xlColName(N-1);const sheets=[];
   for(const o of d.ds.dots){const x=gxCount(o);if(!x.bg)continue;
-    const H=head(8,'DANH SÁCH BÀN GIAO GPLX',`Kỳ sát hạch ngày ${gxNgay(o)}${o.hang?' - Hạng '+o.hang:''}${o.ma?' - Mã kỳ: '+o.ma:''}`,kem);
-    const S={name:'Đợt '+gxNgay(o).replace(/\//g,'-'),cols:[6,7,26,12,15,36,7,14],rows:H.rows,merges:H.merges,heights:H.heights,freeze:8,repeat:[8,8],footer:'&CTrang &P/&N'};
-    S.rows.push(['STT','SBD','Họ và tên','Ngày sinh','Số định danh','Nơi cư trú','Hạng','Ghi chú'].map(v=>({v,s:4})));S.heights[7]=30;
-    let n=0;o.rows.forEach((r,i)=>{if(o.st[i])return;n++;S.rows.push([{v:n,s:12},{v:r[GX_COL.sbd],s:6},{v:r[GX_COL.ten],s:5},{v:r[GX_COL.ns],s:6},{v:r[GX_COL.cccd],s:6},{v:r[GX_COL.noi],s:5},{v:r[GX_COL.hang],s:6},{v:'',s:5}])});
-    S.rows.push([{v:`Tổng cộng: ${n} GPLX (${gxDocSo(n)} GPLX)`,s:11},...Array(7).fill({s:11})]);S.merges.push(`A${S.rows.length}:H${S.rows.length}`);
-    sign(S,8,H.L,H.R);sheets.push(S)}
-  // 3) Người không bàn giao (đã nhận / chưa in)
-  if(T.n+T.c){const H=head(8,'DANH SÁCH KHÔNG BÀN GIAO',`Đã nhận GPLX: ${T.n} - Chưa in GPLX: ${T.c}`,'(Để đối chiếu, không bàn giao lần này)');
-    const S={name:'Không bàn giao',cols:[6,12,7,26,12,15,34,15],rows:H.rows,merges:H.merges,heights:H.heights,freeze:8,repeat:[8,8]};
-    S.rows.push(['STT','Ngày sát hạch','SBD','Họ và tên','Ngày sinh','Số định danh','Nơi cư trú','Lý do'].map(v=>({v,s:4})));S.heights[7]=30;
-    let n=0;for(const code of Object.keys(GX_ST))d.ds.dots.forEach(o=>o.rows.forEach((r,i)=>{if(!(o.st[i]&&o.st[i].s===code))return;n++;
-      S.rows.push([{v:n,s:12},{v:gxNgay(o),s:6},{v:r[GX_COL.sbd],s:6},{v:r[GX_COL.ten],s:5},{v:r[GX_COL.ns],s:6},{v:r[GX_COL.cccd],s:6},{v:r[GX_COL.noi],s:5},{v:GX_ST[code].l,s:GX_ST[code].xl}])}));
+    // dòng 1 tiêu đề | dòng 3 thông tin đợt | dòng 5 tiêu đề cột | từ dòng 6 danh sách
+    const info=[{v:'Ngày SH:',s:15},null,{v:gxNgay(o),s:7},{v:'Mã kỳ SH:',s:15},{v:o.ma||o.sheet,s:7},null,{v:'TỔNG SỐ',s:16},null,{v:x.bg,s:16}];
+    const S={name:'Đợt '+gxNgay(o).replace(/\//g,'-'),cols:GX_XL_COLS.map(c=>c[1]),
+      rows:[[{v:GX_XL_TITLE,s:1}],[],info,[],GX_XL_COLS.map(c=>({v:c[0],s:4}))],
+      merges:[`A1:${last}1`,'A3:B3','E3:F3','G3:H3'],heights:{0:24,2:20,4:33},freeze:5,repeat:[5,5],footer:'&CTrang &P/&N'};
+    let n=0;o.rows.forEach((r,i)=>{if(o.st[i])return;n++;S.rows.push(GX_XL_COLS.map(c=>({v:c[2](r,n),s:c[3]})));S.heights[S.rows.length-1]=27});
     sheets.push(S)}
-  try{download(await xlsxWrite(sheets),`DanhSachBanGiaoGPLX_${ngayBB.replace(/\//g,'-')}.xlsx`);toast(`Đã xuất danh sách bàn giao: ${T.bg} GPLX, ${sheets.length} sheet.`)}
+  const ngay=(d.ds.dots.length===1?gxNgay(d.ds.dots[0]):dmy(d.ngay_lap)||dmy(todayISO())).replace(/\//g,'-');
+  try{download(await xlsxWrite(sheets),`DanhSachBanGiaoGPLX_${ngay}.xlsx`);
+    toast(`Đã xuất danh sách bàn giao: ${T.bg} GPLX${T.n+T.c?` (đã loại ${T.n} đã nhận, ${T.c} chưa in)`:''}.`)}
   catch(e){console.error(e);toast('Lỗi xuất Excel: '+e.message,'err')}
 }

@@ -126,8 +126,9 @@ const ktH=d=>(d.hs||[]).filter(w=>['ten','ns','cccd','ly','khoa'].some(k=>String
 const ktHang=(d,w)=>normH(w.hang)||normH((ktK(d).find(k=>key(k.khoa)===key(w.khoa))||{}).hang);
 /* Cán bộ / người nộp: hỗ trợ cả dữ liệu cũ (cb1, cb2, nop dạng chữ) */
 /* ===== PHIÊN BẢN: tăng mỗi lần thay đổi ===== */
-const APP_VER='2.3',APP_DATE='26/12/2026';
+const APP_VER='2.4',APP_DATE='27/12/2026';
 const CHANGELOG=[
+ ['2.4','27/12/2026','Sửa mẫu giấy: thêm in đậm, in nghiêng, gạch chân, IN HOA cho cả dòng, từng đoạn chữ (Ctrl+B/I/U) và từng ô điền (tên riêng, địa chỉ…). Danh sách bàn giao GPLX xuất Excel theo mẫu DANH SÁCH BÀN GIAO GPLX + HỒ SƠ: TỔNG SỐ là số chốt giao, đã loại người đã nhận và chưa in GPLX.'],
  ['2.3','26/12/2026','Sửa mẫu giấy: bấm ô xanh (chỗ tool tự điền) để đổi chữ in khi để trống, đổi thành chữ cố định hoặc xóa; rê chuột vào dòng để thêm dòng mới hoặc xóa hẳn dòng, số thứ tự mục (1. 2. … / a) b) …) tự đánh lại; có Hoàn tác và Hiện lại dòng đã xóa.'],
  ['2.2','26/12/2026','Bàn giao GPLX: kéo thả file Excel kết quả đạt (mỗi sheet một đợt), tích Đã nhận GPLX / Chưa in GPLX (tô màu, đẩy lên đầu, tìm nhanh, tích hàng loạt, hoàn tác), tự điền số bàn giao vào biên bản, xuất danh sách bàn giao ra Excel. Tự kiểm tra và tự cập nhật phiên bản mới từ GitHub. Mã nguồn tách thành src/ để dễ sửa.'],
  ['2.1','26/12/2026','Biên bản bàn giao GPLX: mẫu 1 thêm dòng TỔNG SỐ tự cộng số lượng; thêm mẫu 2 “Bàn giao GPLX và hồ sơ gốc” (chọn ở ô Mẫu biên bản).'],
@@ -561,28 +562,53 @@ function loadTemplates(){
    "<số>"  : nội dung mới của chữ (w:t) thứ <số> trong mẫu gốc (có thể chứa chỗ điền {{...}})
    "d<số>" : xóa dòng (đoạn w:p) thứ <số> của mẫu gốc
    "a<số>" : [các dòng thêm mới] ngay dưới dòng thứ <số>
+   "f<số>" : kiểu chữ cho đoạn chữ thứ <số> (hoặc "fi<số>.<j>" cho dòng thêm mới):
+             B/b đậm bật/tắt, I/i nghiêng, U/u gạch chân, C/c IN HOA
+   Chỗ điền cũng mang kiểu chữ riêng trong cờ: {{khóa~B C|…}} -> tách thành đoạn riêng khi dựng
    Có xóa/thêm dòng thì số thứ tự mục (1. 2. … / a) b) …) trong cùng danh sách được đánh lại.
    mark=true (màn hình sửa mẫu): gắn chỉ số gốc vào XML để biết người dùng đang sửa chỗ nào. */
 const XMLNS_XML='http://www.w3.org/XML/1998/namespace';
 const NUMRE=/^(\s*)(\d{1,3}|[a-zđ])([.)])(\s)/;
-function applyEdits(xml,ed,mark){ed=ed||{};const keys=Object.keys(ed);const struct=keys.some(k=>/^[ad]\d+$/.test(k));
+function applyEdits(xml,ed,mark){ed=ed||{};const keys=Object.keys(ed);const struct=keys.some(k=>/^[adf]/.test(k))||Object.values(ed).some(v=>typeof v==='string'&&PHSTY.test(v));
   if(!mark&&!struct){if(!keys.length)return xml;let i=-1;
     return xml.replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:t(?:\s[^>]*)?\/>/g,m=>{i++;return (i in ed)?`<w:t xml:space="preserve">${xesc(ed[i])}</w:t>`:m})}
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   [...doc.getElementsByTagNameNS(WNS,'t')].forEach((t,i)=>{if(i in ed){t.textContent=ed[i];t.setAttributeNS(XMLNS_XML,'xml:space','preserve')}if(mark)t.setAttribute('ti',i)});
   const ps=[...doc.getElementsByTagNameNS(WNS,'p')];if(mark)ps.forEach((p,i)=>p.setAttribute('pi',i));
+  const tsAll=[...doc.getElementsByTagNameNS(WNS,'t')];
+  keys.forEach(k=>{const m=k.match(/^f(\d+)$/);if(m&&tsAll[+m[1]]&&tsAll[+m[1]].parentNode.localName==='r')setFmt(doc,tsAll[+m[1]].parentNode,ed[k])});
   const touched=new Set();keys.forEach(k=>{const m=k.match(/^[ad](\d+)$/);if(m&&ps[+m[1]])touched.add(ps[+m[1]].parentNode)});
   touched.forEach(par=>numRuns(par).forEach(run=>run.forEach(x=>x.p._start=run[0].n)));
   for(const k of keys){const m=k.match(/^a(\d+)$/);if(!m||!ps[+m[1]])continue;let after=ps[+m[1]];
-    (ed[k]||[]).forEach((txt,j)=>{const c=cloneLine(doc,ps[+m[1]],txt);if(mark){c.setAttribute('ins',m[1]+'.'+j);c.getElementsByTagNameNS(WNS,'t')[0].setAttribute('ins',m[1]+'.'+j)}after.after(c);after=c})}
+    (ed[k]||[]).forEach((txt,j)=>{const c=cloneLine(doc,ps[+m[1]],txt);const fk=ed['fi'+m[1]+'.'+j];if(fk)setFmt(doc,c.getElementsByTagNameNS(WNS,'r')[0],fk);if(mark){c.setAttribute('ins',m[1]+'.'+j);c.getElementsByTagNameNS(WNS,'t')[0].setAttribute('ins',m[1]+'.'+j)}after.after(c);after=c})}
   for(const k of keys){const m=k.match(/^d(\d+)$/);if(!m||!ps[+m[1]])continue;const p=ps[+m[1]],par=p.parentNode;
     const only=par.localName==='tc'&&[...par.children].filter(x=>x.localName==='p').length===1;
     if(only||kid(kid(p,'pPr'),'sectPr'))[...p.children].forEach(c=>{if(c.localName!=='pPr')c.remove()});else p.remove()}
   touched.forEach(par=>numRuns(par).forEach(run=>{const st=(run.find(x=>x.p._start!=null)||{p:{_start:run[0].n}}).p._start;
     run.forEach((x,i)=>{const v=typeof st==='number'?String(st+i):String.fromCharCode(st.charCodeAt(0)+i);if(v!==String(x.n))setLineNum(x.p,v)})}));
+  splitStyled(doc);
   let out=new XMLSerializer().serializeToString(doc);
   if(!out.startsWith('<?xml')&&xml.startsWith('<?xml'))out=xml.slice(0,xml.indexOf('?>')+2)+out;
   return out}
+/* kiểu chữ: thêm/tắt thuộc tính trong w:rPr, đúng thứ tự Word yêu cầu */
+const PHSTY=/\{\{\w+~[A-Za-z]*[BIUCbiuc][A-Za-z]*\|/;
+const RPR_ORDER=['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
+function rprPut(doc,rPr,name,val){let e=kid(rPr,name);if(!e){e=doc.createElementNS(WNS,'w:'+name);const oi=RPR_ORDER.indexOf(name);const nx=[...rPr.children].find(c=>RPR_ORDER.indexOf(c.localName)>oi);rPr.insertBefore(e,nx||null)}
+  if(val==null)e.removeAttributeNS(WNS,'val');else e.setAttributeNS(WNS,'w:val',val)}
+function setFmt(doc,r,fl){if(!r||!fl)return;let rPr=kid(r,'rPr');if(!rPr){rPr=doc.createElementNS(WNS,'w:rPr');r.insertBefore(rPr,r.firstChild)}
+  for(const ch of fl){if(ch==='B'){rprPut(doc,rPr,'b');rprPut(doc,rPr,'bCs')}else if(ch==='b'){rprPut(doc,rPr,'b','0');rprPut(doc,rPr,'bCs','0')}
+    else if(ch==='I'){rprPut(doc,rPr,'i');rprPut(doc,rPr,'iCs')}else if(ch==='i'){rprPut(doc,rPr,'i','0');rprPut(doc,rPr,'iCs','0')}
+    else if(ch==='U')rprPut(doc,rPr,'u','single');else if(ch==='u')rprPut(doc,rPr,'u','none');
+    else if(ch==='C')rprPut(doc,rPr,'caps');else if(ch==='c')rprPut(doc,rPr,'caps','0')}}
+/* chỗ điền có kiểu chữ riêng -> tách thành đoạn chữ (run) riêng mang kiểu đó */
+function splitStyled(doc){
+  for(const t of [...doc.getElementsByTagNameNS(WNS,'t')]){const s=t.textContent;if(!PHSTY.test(s))continue;const r=t.parentNode;
+    if(r.localName!=='r'||[...r.children].some(c=>c.localName!=='rPr'&&c!==t))continue;
+    const segs=[];let last=0,m;const re=/\{\{(\w+)(?:~(\w+))?\|([^}]*)\}\}/g;
+    while((m=re.exec(s))){const st=(m[2]||'').replace(/[lrs]/g,'');if(!st)continue;if(m.index>last)segs.push([s.slice(last,m.index),'']);segs.push([m[0],st]);last=m.index+m[0].length}
+    if(last<s.length)segs.push([s.slice(last),'']);
+    for(const [tx,st] of segs){const c=r.cloneNode(true);const tt=c.getElementsByTagNameNS(WNS,'t')[0];tt.textContent=tx;tt.setAttributeNS(XMLNS_XML,'xml:space','preserve');if(st)setFmt(doc,c,st);r.parentNode.insertBefore(c,r)}
+    r.remove()}}
 const lineText=p=>[...p.getElementsByTagNameNS(WNS,'t')].map(t=>t.textContent).join('');
 /* các nhóm đoạn liền nhau bắt đầu bằng “1.” “2)” “a.” … (cùng kiểu số, cùng dấu) */
 function numRuns(par){const runs=[];let run=null;
@@ -863,7 +889,7 @@ function expandRows(xml,rows,pre='g'){const i=xml.indexOf('{{'+pre+'_');if(i<0)r
 function expandParas(xml,rows,pre){const i=xml.indexOf('{{'+pre+'_');if(i<0)return xml;const s=Math.max(xml.lastIndexOf('<w:p>',i),xml.lastIndexOf('<w:p ',i));const e=xml.indexOf('</w:p>',i)+6;if(s<0||e<6)return xml;
   const para=xml.slice(s,e);const list=rows&&rows.length?rows:[{}];
   return xml.slice(0,s)+list.map(r=>para.replace(new RegExp('\\{\\{'+pre+'_(\\w+)(?:~(\\w+))?\\|([^}]*)\\}\\}','g'),(m,k,fl,def)=>{const v=r[k];return v==null||v===''?def:xesc(v)})).join('')+xml.slice(e)}
-function tplFill(xml,V){if(V.__paras)for(const k in V.__paras)xml=expandParas(xml,V.__paras[k],k);if(V.__rows){const G=Array.isArray(V.__rows)?{g:V.__rows}:V.__rows;for(const k in G)xml=expandRows(xml,G[k],k)}if(S.settings.denDo)xml=xml.replace(/<w:color w:val="FF0000"\/>/gi,'<w:color w:val="000000"/>');return xml.replace(/\{\{(\w+)(?:~(\w+))?\|([^}]*)\}\}/g,(m,k,fl,def)=>{const v=V[k];if(v==null||v==='')return def;if(v==='\0')return '';const t=xesc(v);return fl==='s'?' '+t+' ':fl==='l'?' '+t:fl==='r'?t+' ':t})}
+function tplFill(xml,V){if(V.__paras)for(const k in V.__paras)xml=expandParas(xml,V.__paras[k],k);if(V.__rows){const G=Array.isArray(V.__rows)?{g:V.__rows}:V.__rows;for(const k in G)xml=expandRows(xml,G[k],k)}if(S.settings.denDo)xml=xml.replace(/<w:color w:val="FF0000"\/>/gi,'<w:color w:val="000000"/>');return xml.replace(/\{\{(\w+)(?:~(\w+))?\|([^}]*)\}\}/g,(m,k,fl,def)=>{const v=V[k];if(v==null||v==='')return def;if(v==='\0')return '';const t=xesc(v);fl=(fl||'').replace(/[^lrs]/g,'');return fl==='s'?' '+t+' ':fl==='l'?' '+t:fl==='r'?t+' ':t})}
 const tplKey=r=>r.type==='xe'?(r.d.loai==='sh'?'xe_sh':'xe_km'):r.type==='bg'&&r.d.mau==='2'?'bg2':r.type;
 async function buildDocx(r){
   const zip=await JSZip.loadAsync(TPL[tplKey(r)],{base64:true});
@@ -1084,6 +1110,16 @@ const TPU=[];  // lịch sử để hoàn tác (ảnh chụp các chỗ sửa c�
 const tpE=()=>{S.tplEdits=S.tplEdits||{};const k=tplSel;if(TPL_GEN[k]||TPL_SHIFT[k]){S.tplGen=S.tplGen||{};S.tplGen[k]=(TPL_GEN[k]||TPL_SHIFT[k].gen)}return S.tplEdits[k]=S.tplEdits[k]||{}};
 const tpClean=()=>{const E=S.tplEdits&&S.tplEdits[tplSel];if(E&&!Object.keys(E).length)delete S.tplEdits[tplSel]};
 function tpSnap(){TPU.push(JSON.stringify(tplEdits(tplSel)));if(TPU.length>80)TPU.shift();const u=$('#tpUndo');if(u)u.disabled=false}
+const FMT_BTNS=`<button type="button" class="fb" data-f="B" title="In đậm (Ctrl+B)"><b>B</b></button><button type="button" class="fb" data-f="I" title="In nghiêng (Ctrl+I)"><i>I</i></button><button type="button" class="fb" data-f="U" title="Gạch chân (Ctrl+U)"><u>U</u></button><button type="button" class="fb" data-f="C" title="IN HOA">AA</button>`;
+const fmtOn=(el,f)=>{const cs=getComputedStyle(el);return f==='B'?(+cs.fontWeight||400)>=600:f==='I'?cs.fontStyle==='italic':f==='U'?/underline/.test(cs.textDecorationLine||cs.textDecoration):cs.textTransform==='uppercase'};
+const fmtMerge=(s,ch)=>(s||'').replace(new RegExp('['+ch.toUpperCase()+ch.toLowerCase()+']','g'),'')+ch;
+/* kiểu chữ cho cả dòng (hoặc 1 đoạn chữ khi đang gõ): bật nếu chưa có ở mọi chỗ, ngược lại tắt */
+function tpFmtSpans(spans,f){const E=tpE();const all=spans.every(x=>fmtOn(x,f));const ch=all?f.toLowerCase():f;
+  [...new Set(spans.map(x=>x.dataset.ti))].forEach(ti=>{E['f'+ti]=fmtMerge(E['f'+ti],ch)});return all}
+const FMT_NAME={B:'in đậm',I:'in nghiêng',U:'gạch chân',C:'IN HOA'};
+/* dòng thêm mới: dịch chỉ số kiểu chữ "fi<pi>.<j>" khi thêm/xóa dòng phía trên */
+function tpShiftFi(E,pi,from,d){const ks=Object.keys(E).filter(k=>k.startsWith('fi'+pi+'.')).map(k=>[k,+k.split('.')[1]]).filter(([,j])=>j>=from).sort((a,b)=>d>0?b[1]-a[1]:a[1]-b[1]);
+  ks.forEach(([k,j])=>{const v=E[k];delete E[k];if(d<0&&j===from)return;E['fi'+pi+'.'+(j+d)]=v})}
 function tpCommit(msg){tpClean();persist();drawTpl();if(msg)toast(msg)}
 function drawTpl(){
   const box=$('#tpBox'),desk=$('#tpDesk');if(!box)return;
@@ -1108,23 +1144,27 @@ function drawTpl(){
     else{if(txt===orig[ti])delete E[ti];else E[ti]=txt}
     tpClean();$$(`.wed[data-ti="${ti}"]`,box).forEach(x=>x.classList.add('mod'));
     changed=true;clearTimeout(drawTpl._t);drawTpl._t=setTimeout(()=>{persist();const c=Object.keys(tplEdits(k)).length;$('#tpCount').textContent=c?`Đã sửa ${c} chỗ, đã lưu`:'Đang giống mẫu gốc'},400)};
-  box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+  box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();return}
+    const f={b:'B',i:'I',u:'U'}[(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()];const t=e.target.closest('.wed');
+    if(f&&t){e.preventDefault();const ti=t.dataset.ti;if(!snapped)tpSnap();const off=tpFmtSpans($$(`.wed[data-ti="${ti}"],.wph[data-ti="${ti}"]`,box),f);changed=false;tpCommit(`${off?'Đã bỏ':'Đã'} ${FMT_NAME[f]} đoạn chữ.`)}};
   box.onfocusout=()=>{setTimeout(()=>{if(!box.contains(document.activeElement)){snapped=false;if(changed){changed=false;drawTpl()}}},50)};
   /* chỗ điền (ô xanh): bấm để chỉnh */
   box.onclick=e=>{const c=e.target.closest('.wph');if(c){e.preventDefault();tpPhPop(c,box)}};
   /* thanh nút theo dòng: thêm / xóa */
-  let bar=$('#tpLine');if(!bar){bar=document.createElement('div');bar.id='tpLine';bar.innerHTML=`<button type="button" data-a="add" title="Thêm 1 dòng ngay dưới dòng này">${ico('plus')}<span>Thêm dòng</span></button><button type="button" data-a="del" title="Xóa hẳn dòng này">${ico('trash')}<span>Xóa dòng</span></button>`;desk.style.position='relative';desk.appendChild(bar)}
+  let bar=$('#tpLine');if(!bar){bar=document.createElement('div');bar.id='tpLine';bar.innerHTML=`${FMT_BTNS}<span class="sep"></span><button type="button" data-a="add" title="Thêm 1 dòng ngay dưới dòng này">${ico('plus')}<span>Thêm dòng</span></button><button type="button" data-a="del" title="Xóa hẳn dòng này">${ico('trash')}<span>Xóa dòng</span></button>`;desk.style.position='relative';desk.appendChild(bar)}
   bar.hidden=true;let curP=null;
   desk.onmousemove=e=>{if(e.target.closest('#tpLine')||e.target.closest('.tppop'))return;const p=e.target.closest('.wp[data-pi],.wp[data-ins]');
     if(!p||!box.contains(p)){return}curP=p;const r=p.getBoundingClientRect(),d=desk.getBoundingClientRect(),sh=p.closest('.wsheet').getBoundingClientRect();
     bar.hidden=false;bar.style.top=(r.top-d.top+desk.scrollTop+Math.min(r.height,22)/2-13)+'px';bar.style.left=Math.max(4,sh.right-d.left-bar.offsetWidth-6)+'px';
     $$('.wp.tphot',box).forEach(x=>x!==p&&x.classList.remove('tphot'));p.classList.add('tphot')};
   desk.onmouseleave=()=>{bar.hidden=true;$$('.wp.tphot',box).forEach(x=>x.classList.remove('tphot'))};
-  bar.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!curP)return;tpSnap();const E=tpE();
+  bar.onclick=e=>{const fb=e.target.closest('[data-f]');if(fb&&curP){const sp=$$('.wed,.wph',curP);if(!sp.length){toast('Dòng trống, chưa có chữ để đổi kiểu.','err');return}
+      tpSnap();const off=tpFmtSpans(sp,fb.dataset.f);tpCommit(`${off?'Đã bỏ':'Đã'} ${FMT_NAME[fb.dataset.f]} cả dòng.`);bar.hidden=true;return}
+    const b=e.target.closest('[data-a]');if(!b||!curP)return;tpSnap();const E=tpE();
     const tx=curP.textContent.replace(/\u200b/g,''),m=tx.match(NUMRE),def=(m?m[1]+m[2]+m[3]+' ':'')+'Nội dung mới';
-    if(b.dataset.a==='add'){if(curP.dataset.ins){const [pi,j]=curP.dataset.ins.split('.');E['a'+pi].splice(+j+1,0,def)}else{const pi=curP.dataset.pi;(E['a'+pi]=E['a'+pi]||[]).unshift(def)}
+    if(b.dataset.a==='add'){if(curP.dataset.ins){const [pi,j]=curP.dataset.ins.split('.');tpShiftFi(E,pi,+j+1,1);E['a'+pi].splice(+j+1,0,def)}else{const pi=curP.dataset.pi;tpShiftFi(E,pi,0,1);(E['a'+pi]=E['a'+pi]||[]).unshift(def)}
       tpCommit('Đã thêm 1 dòng. Bấm vào chữ “Nội dung mới” để sửa.')}
-    else{if(curP.dataset.ins){const [pi,j]=curP.dataset.ins.split('.');E['a'+pi].splice(+j,1);if(!E['a'+pi].length)delete E['a'+pi]}else E['d'+curP.dataset.pi]=1;
+    else{if(curP.dataset.ins){const [pi,j]=curP.dataset.ins.split('.');tpShiftFi(E,pi,+j,-1);E['a'+pi].splice(+j,1);if(!E['a'+pi].length)delete E['a'+pi]}else E['d'+curP.dataset.pi]=1;
       tpCommit(`Đã xóa dòng${m?', số thứ tự đã được đánh lại':''}. Bấm Hoàn tác nếu nhầm.`)}
     bar.hidden=true};
 }
@@ -1134,6 +1174,7 @@ function tpPhPop(c,box){
   const [,key,fl,def]=m;const orig=origTexts(tplSel)[ti]||'';const origRaw=(orig.match(new RegExp('\\{\\{'+key+'(?:~\\w+)?\\|[^}]*\\}\\}'))||[])[0];
   const pop=document.createElement('div');pop.className='tppop';pop.setAttribute('role','dialog');
   pop.innerHTML=`<div class="hd"><b>Chỗ điền: ${esc(fieldLabel(key))}</b><button type="button" class="btn icon" data-x aria-label="Đóng">${ico('x')}</button></div>
+   <div class="fmtrow"><span>Kiểu chữ khi in</span>${FMT_BTNS}</div>
    <label>Chữ in ra khi chưa có dữ liệu<input class="in" data-def value="${esc(def)}" placeholder="(để trống: không in gì)"></label>
    <div class="row"><button type="button" class="btn sm pri" data-save>Lưu</button>${origRaw&&origRaw!==raw?`<button type="button" class="btn sm ghost" data-restore>Như mẫu gốc</button>`:''}</div>
    <hr><label>Đổi thành chữ cố định (không lấy dữ liệu nữa)<input class="in" data-fix placeholder="Gõ chữ muốn in cố định"></label>
@@ -1147,6 +1188,8 @@ function tpPhPop(c,box){
   const out=e=>{if(!pop.contains(e.target)&&e.target!==c)close()};setTimeout(()=>document.addEventListener('mousedown',out,true),0);
   pop.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Enter'){e.preventDefault();(e.target.dataset.fix!=null?pop.querySelector('[data-tofix]'):pop.querySelector('[data-save]')).click()}};
   pop.querySelector('[data-x]').onclick=close;
+  pop.querySelectorAll('.fmtrow [data-f]').forEach(b=>{const f=b.dataset.f;if(fmtOn(c,f))b.classList.add('on');
+    b.onclick=()=>{const on=fmtOn(c,f);const nfl=fmtMerge(fl,on?f.toLowerCase():f);put(`{{${key}~${nfl}|${def}}}`,`${on?'Đã bỏ':'Đã'} ${FMT_NAME[f]} chỗ điền “${fieldLabel(key)}”.`)}});
   pop.querySelector('[data-save]').onclick=()=>put(`{{${key}${fl?'~'+fl:''}|${pop.querySelector('[data-def]').value.replace(/[{}]/g,'')}}}`,'Đã lưu chữ mặc định của chỗ điền.');
   const rs=pop.querySelector('[data-restore]');if(rs)rs.onclick=()=>put(origRaw,'Đã đưa chỗ điền về như mẫu gốc.');
   pop.querySelector('[data-tofix]').onclick=()=>{const v=pop.querySelector('[data-fix]').value;if(!v.trim()){pop.querySelector('[data-fix]').focus();toast('Gõ chữ muốn in cố định trước đã.','err');return}put(v,'Đã đổi thành chữ cố định.')};

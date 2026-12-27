@@ -399,3 +399,10 @@ details.tplnote[open] .chev{transform:rotate(90deg)}
 .tppop label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12.5px}
 .tppop .in{width:100%}.tppop .row{display:flex;gap:6px;flex-wrap:wrap}
 .tppop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#tpLine .fb,.tppop .fb{min-width:26px;justify-content:center;font-family:'Times New Roman',serif;font-size:14px;padding:3px 6px}
+#tpLine .sep{width:1px;background:var(--line);margin:2px 2px}
+.tppop .fmtrow{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12.5px}
+.tppop .fmtrow span{margin-right:auto}
+.tppop .fb{border:1px solid var(--line-strong);background:#fff;border-radius:5px;cursor:pointer;color:var(--ink)}
+.tppop .fb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tppop .fb:hover{border-color:var(--focus)}

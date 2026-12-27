@@ -2,6 +2,9 @@
 
 Tự sinh từ `CHANGELOG` trong `src/app.js` mỗi lần chạy `python build.py`.
 
+## 2.4 — 27/12/2026
+Sửa mẫu giấy: thêm in đậm, in nghiêng, gạch chân, IN HOA cho cả dòng, từng đoạn chữ (Ctrl+B/I/U) và từng ô điền (tên riêng, địa chỉ…). Danh sách bàn giao GPLX xuất Excel theo mẫu DANH SÁCH BÀN GIAO GPLX + HỒ SƠ: TỔNG SỐ là số chốt giao, đã loại người đã nhận và chưa in GPLX.
+
 ## 2.3 — 26/12/2026
 Sửa mẫu giấy: bấm ô xanh (chỗ tool tự điền) để đổi chữ in khi để trống, đổi thành chữ cố định hoặc xóa; rê chuột vào dòng để thêm dòng mới hoặc xóa hẳn dòng, số thứ tự mục (1. 2. … / a) b) …) tự đánh lại; có Hoàn tác và Hiện lại dòng đã xóa.
 
